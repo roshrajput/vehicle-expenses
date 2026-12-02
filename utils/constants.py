@@ -25,11 +25,8 @@ def _resolve_git_hash() -> str:
 GIT_COMMIT_HASH = _resolve_git_hash()
 
 # ---------------------------------------------------------------------------
-# Google Sheet
+# Snowflake Tables (keeping TAB_* symbol names for module compatibility)
 # ---------------------------------------------------------------------------
-SHEET_ID = "1wR0BmHktXMGs1q9_39k7gg86BCdfuPbxuLMSwC6H85A"
-
-# Tab (worksheet) names
 TAB_USERS = "Users"
 TAB_VEHICLES = "Vehicles"
 TAB_FUEL = "Fuel_Expenses"
@@ -70,13 +67,32 @@ MISC_COLUMNS = [
     "created_at", "is_deleted", "updated_at",
 ]
 
-# Mapping tab name -> column list
+# Mapping table name -> column list
 TAB_COLUMNS = {
     TAB_USERS: USERS_COLUMNS,
     TAB_VEHICLES: VEHICLES_COLUMNS,
     TAB_FUEL: FUEL_COLUMNS,
     TAB_SERVICE: SERVICE_COLUMNS,
     TAB_MISC: MISC_COLUMNS,
+}
+
+# Primary key column for each table
+TABLE_PK = {
+    TAB_USERS: "user_id",
+    TAB_VEHICLES: "vehicle_id",
+    TAB_FUEL: "expense_id",
+    TAB_SERVICE: "expense_id",
+    TAB_MISC: "expense_id",
+}
+
+# Column type metadata used for Snowflake write coercion & read normalization
+DATE_COLUMNS = {"date", "insurance_expiry", "pucc_expiry"}
+TIMESTAMP_COLUMNS = {"created_at", "updated_at"}
+BOOL_COLUMNS = {"is_deleted", "is_full_tank", "is_first_fill"}
+INT_COLUMNS = {"year"}
+FLOAT_COLUMNS = {
+    "odo_reading_km", "trip_km", "fuel_quantity_liters",
+    "fuel_rate_per_liter", "total_fuel_cost", "total_service_cost", "amount",
 }
 
 # ---------------------------------------------------------------------------

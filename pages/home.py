@@ -7,7 +7,7 @@ import streamlit as st
 import pandas as pd
 
 from utils.auth import require_auth, get_current_user, logout
-from utils.sheets import (
+from utils.db import (
     get_records_by_user_list,
     get_records_by_user,
     append_record,
@@ -31,7 +31,7 @@ from utils.ui import apply_custom_css, render_empty_state, render_vehicle_badge,
 @st.dialog("Delete Vehicle")
 def confirm_delete_vehicle_dialog(vid: str, v_name: str, reg_no: str):
     st.write(f"Are you sure you want to delete **{escape_html(v_name)}** (`{escape_html(reg_no)}`)?")
-    st.caption("Historical expense and mileage records will remain safely archived in Google Sheets.")
+    st.caption("Historical expense and mileage records will remain safely archived in Snowflake.")
     st.write("")
     c1, c2 = st.columns(2)
     with c1:
@@ -93,7 +93,7 @@ st.write("")
 if st.session_state.show_add_vehicle:
     with st.form("add_vehicle_form", clear_on_submit=True):
         st.markdown("### 🚘 Add a Vehicle to Your Garage")
-        st.caption("Provide your vehicle details. All information will be synced with your Google Sheet.")
+        st.caption("Provide your vehicle details. All information will be synced with Snowflake.")
         st.write("")
 
         col1, col2 = st.columns(2)
@@ -181,7 +181,7 @@ else:
                 <div style="font-size: 0.75rem; color: #64748B; font-weight: 600; text-transform: uppercase;">Sync Status</div>
                 <div style="font-size: 1rem; font-weight: 700; color: #059669; display: flex; align-items: center; gap: 6px; margin-top: 4px;">
                     <span style="display: inline-block; width: 8px; height: 8px; background: #059669; border-radius: 50%;"></span>
-                    Google Sheets Connected
+                    Snowflake Connected
                 </div>
             </div>
         </div>

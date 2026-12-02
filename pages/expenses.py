@@ -8,7 +8,7 @@ import pandas as pd
 from datetime import datetime, date
 
 from utils.auth import require_auth, get_current_user
-from utils.sheets import (
+from utils.db import (
     get_records_by_user_list,
     get_records_by_vehicle,
     append_record,
@@ -49,7 +49,7 @@ def confirm_delete_fuel_dialog(eid: str, date_str: str, liters: float, cost: flo
         """,
         unsafe_allow_html=True,
     )
-    st.caption("This log will be soft-deleted. Historical data remains archived in Google Sheets.")
+    st.caption("This log will be soft-deleted. Historical data remains archived in Snowflake.")
     st.write("")
     c1, c2 = st.columns(2)
     with c1:
@@ -73,7 +73,7 @@ def confirm_delete_service_dialog(eid: str, date_str: str, stype: str, cost: flo
         """,
         unsafe_allow_html=True,
     )
-    st.caption("This entry will be soft-deleted and archived in Google Sheets.")
+    st.caption("This entry will be soft-deleted and archived in Snowflake.")
     st.write("")
     c1, c2 = st.columns(2)
     with c1:
@@ -97,7 +97,7 @@ def confirm_delete_misc_dialog(eid: str, date_str: str, cat: str, amount: float)
         """,
         unsafe_allow_html=True,
     )
-    st.caption("This entry will be soft-deleted and archived in Google Sheets.")
+    st.caption("This entry will be soft-deleted and archived in Snowflake.")
     st.write("")
     c1, c2 = st.columns(2)
     with c1:
@@ -272,7 +272,7 @@ with fuel_tab:
         st.markdown(
             """
             <div style="background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 12px; padding: 12px 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-weight: 600; color: #92400E;">✏️ Editing Fuel Entry — Updates will sync directly to Google Sheets</span>
+                <span style="font-weight: 600; color: #92400E;">✏️ Editing Fuel Entry — Updates will sync directly to Snowflake</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -580,7 +580,7 @@ with fuel_tab:
                     update_record(TAB_FUEL, "expense_id", eid, updates)
                     st.session_state.pop("editing_fuel", None)
                     st.session_state.pop("active_fuel_form_id", None)
-                    st.toast("✅ Fuel entry updated in Google Sheets!")
+                    st.toast("✅ Fuel entry updated in Snowflake!")
                     st.rerun()
                 else:
                     data = {
@@ -606,7 +606,7 @@ with fuel_tab:
                     st.toast("✅ Fuel fill-up recorded successfully!")
                     st.rerun()
             except Exception as ex:
-                st.error(f"⚠️ Could not sync with Google Sheets right now ({ex}). Form inputs are preserved — check your internet connection and tap Save again.")
+                st.error(f"⚠️ Could not sync with Snowflake right now ({ex}). Form inputs are preserved — check your connection and tap Save again.")
 
     st.write("")
 

@@ -1,5 +1,9 @@
 # Secrets & credentials
 .streamlit/secrets.toml
+keys/
+*.p8
+*.pem
+*.csv
 *.json
 !package.json
 

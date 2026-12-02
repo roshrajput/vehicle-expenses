@@ -72,7 +72,7 @@ def sanitize_formula(val) -> str:
 
     If text starts with formula triggers (=, +, -, @, \\t, \\r),
     and is not a valid number, prefixes with a single quote (')
-    so Google Sheets stores and renders it as plain literal text.
+    so spreadsheets store and render it as plain literal text.
     """
     if val is None:
         return ""
@@ -85,4 +85,14 @@ def sanitize_formula(val) -> str:
             return s
         except ValueError:
             return f"'{s}"
+    return s
+
+
+def strip_formula_prefix(val) -> str:
+    """Remove a leading single-quote added by sanitize_formula during Sheets export."""
+    if val is None:
+        return ""
+    s = str(val)
+    if len(s) >= 2 and s[0] == "'" and s[1] in ("=", "+", "-", "@", "\t", "\r"):
+        return s[1:]
     return s

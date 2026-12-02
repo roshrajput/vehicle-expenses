@@ -7,7 +7,7 @@ import secrets
 import time
 import streamlit as st
 
-from utils.sheets import get_all_records, append_record, update_record
+from utils.db import get_all_records, append_record, update_record
 from utils.constants import TAB_USERS
 from utils.helpers import generate_id, now_ist
 
@@ -60,7 +60,7 @@ def verify_password(plain_password: str, stored_hash: str) -> bool:
 def authenticate(username: str, password: str) -> dict | None:
     """
     Return the user dict if credentials match, else None.
-    Automatically upgrades legacy plaintext passwords to PBKDF2 hashes in Google Sheets.
+    Automatically upgrades legacy plaintext passwords to PBKDF2 hashes in Snowflake.
     Strips raw/hashed password from the returned dictionary to secure session state.
     """
     df = get_all_records(TAB_USERS)
@@ -108,7 +108,7 @@ def register_user(username: str, password: str,
         "display_name": display_name.strip(),
         "email": email.strip(),
         "created_at": now_ist(),
-        "is_deleted": "FALSE",
+        "is_deleted": False,
         "updated_at": "",
     }
     append_record(TAB_USERS, user_data)

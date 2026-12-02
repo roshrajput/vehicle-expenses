@@ -25,7 +25,7 @@ st.markdown(
         </div>
         <h1 style="margin: 0; font-size: 2.2rem; font-weight: 800; color: #0F172A; letter-spacing: -0.03em;">{APP_NAME}</h1>
         <p style="margin: 8px auto 0 auto; max-width: 480px; font-size: 1rem; color: #64748B; line-height: 1.5;">
-            Track fuel efficiency, maintenance bills, and vehicle expenses seamlessly backed by Google Sheets.
+            Track fuel efficiency, maintenance bills, and vehicle expenses seamlessly backed by Snowflake.
         </p>
     </div>
     """,
@@ -48,7 +48,7 @@ with main_col:
         <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
             <span class="badge badge-blue">⛽ Smart km/L Mileage</span>
             <span class="badge badge-amber">🔧 Service Alerts</span>
-            <span class="badge badge-green">🔒 Google Cloud Secure</span>
+            <span class="badge badge-green">❄️ Snowflake Cloud Secure</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -117,7 +117,7 @@ with main_col:
     st.markdown(
         f"""
         <div style="text-align: center; margin-top: 24px; font-size: 0.8rem; color: #94A3B8;">
-            🔒 All expense logs and vehicle data are safely stored in your private Google Spreadsheet.
+            🔒 All expense logs and vehicle data are safely stored in your private Snowflake database.
             <div style="margin-top: 6px; font-size: 0.75rem; color: #94A3B8;">{APP_NAME} {APP_VERSION}</div>
         </div>
         """,

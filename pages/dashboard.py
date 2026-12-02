@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 from datetime import datetime, date, timedelta
 
 from utils.auth import require_auth, get_current_user
-from utils.sheets import get_records_by_user, clear_sheet_cache
+from utils.db import get_records_by_user, clear_db_cache
 from utils.constants import TAB_VEHICLES, TAB_FUEL, TAB_SERVICE, TAB_MISC, CURRENCY, APP_VERSION
 from utils.helpers import fmt_currency, fmt_number
 from utils.ui import apply_custom_css, render_empty_state, render_kpi, render_app_footer, render_expiry_badge
@@ -40,8 +40,8 @@ with dash_h1:
 with dash_h2:
     st.write("")
     if st.button("🔄 Sync & Refresh", use_container_width=True, type="secondary"):
-        clear_sheet_cache()
-        st.toast("✅ Google Sheets data refreshed!")
+        clear_db_cache()
+        st.toast("✅ Snowflake data refreshed!")
         st.rerun()
 
 # ── Load Raw Data ────────────────────────────────────────────────────────────

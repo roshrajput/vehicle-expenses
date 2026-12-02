@@ -1,14 +1,14 @@
 # 🚗 AutoExpense OS — Vehicle Expense & Mileage Tracker
 
-A consumer-grade, modern Streamlit SaaS web application to track vehicle fuel efficiency, service records, and fleet expenses backed by Google Sheets.
+A consumer-grade, modern Streamlit SaaS web application to track vehicle fuel efficiency, service records, and fleet expenses backed by **Snowflake**.
 
 ## ✨ Features
 
 - **🔐 Consumer-grade Auth & Setup**:
-  - Sign in or register accounts stored directly in the `Users` tab of your Google Sheet.
-  - Interactive onboarding assistant to upload your Google Cloud service account `.json` key with 1 click.
+  - Sign in or register accounts stored in the `USERS` table in Snowflake with PBKDF2-HMAC-SHA256 password hashing.
+  - Interactive setup assistant to configure `.streamlit/secrets.toml` with RSA key-pair or password/PAT credentials.
 - **🚗 My Garage (Vehicle Fleet Management)**:
-  - Real-time fleet overview: Total fleet spend, vehicle count, and Google Sheets sync status.
+  - Real-time fleet overview: Total fleet spend, vehicle count, and Snowflake sync status.
   - Spec cards with authentic Indian registration number plates, technical specifications, and lifetime spend per vehicle.
   - Add, edit, and soft-delete vehicles with a confirmation dialog.
 - **⛽ Smart Fuel Fill-Up Logging**:
@@ -29,28 +29,47 @@ A consumer-grade, modern Streamlit SaaS web application to track vehicle fuel ef
     - Spend Comparison by Vehicle (Horizontal bar chart)
     - Fuel Price Trajectory over time (₹ / Litre)
   - Date range filters and vehicle filtering.
-  - 🔄 One-click Google Sheets cache sync button.
+  - 🔄 One-click Snowflake cache sync button.
 - **🛡️ Soft Delete (No Hard Deletes)**:
-  - Deleted entries receive an `is_deleted = "TRUE"` flag, permanently archiving historical data in Google Sheets while hiding them in the UI.
+  - Deleted entries receive `IS_DELETED = TRUE`, permanently archiving historical data in Snowflake while hiding them in the UI.
+- **⏰ Streamlit Community Cloud Keep-Alive**:
+  - Scheduled GitHub Actions Playwright workflow (`.github/workflows/keep_alive.yml`) pings the app every 12 hours using a Cloud-Services-only `SELECT 1` probe (0 Snowflake warehouse credits consumed).
 
 ---
 
-## 🛠️ Quick Start
+## 🛠️ Quick Start & Snowflake Setup
 
 ### 1. Install Dependencies
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 2. Launch App
+### 2. Generate RSA Key Pair (Recommended)
+```powershell
+python scripts/generate_snowflake_keys.py
+```
+
+### 3. Create Snowflake Objects
+Run [`sql/snowflake_ddl.sql`](sql/snowflake_ddl.sql) in **Snowsight** (replacing `<RSA_PUBLIC_KEY_WITHOUT_HEADERS>` with the output from step 2).
+
+### 4. Configure Secrets
+Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and fill in your Snowflake account, user, and private key (or set the same `[snowflake]` block in **Streamlit Community Cloud → App Settings → Secrets**).
+
+### 5. Migrate Existing Google Sheets Data (One-Time)
+Keep `[gcp_service_account]` temporarily in `.streamlit/secrets.toml` alongside `[snowflake]`, temporarily install `gspread google-auth`, and run:
+```powershell
+python scripts/migrate_sheets_to_snowflake.py --dry-run
+python scripts/migrate_sheets_to_snowflake.py
+```
+
+### 6. Enable Streamlit Community Cloud Anti-Sleep Workflow
+In your GitHub repository: **Settings → Secrets and variables → Actions → Variables**, add:
+- `STREAMLIT_APP_URL` = `https://<your-app>.streamlit.app`
+
+### 7. Launch App
 ```powershell
 streamlit run app.py
 ```
-
-### 3. Connect Google Sheet
-1. Open your sheet: [vehicle-expense-sheet](https://docs.google.com/spreadsheets/d/1wR0BmHktXMGs1q9_39k7gg86BCdfuPbxuLMSwC6H85A/edit)
-2. Share the spreadsheet with your Google Cloud Service Account email as **Editor**.
-3. Upload your downloaded `.json` key directly into the app setup assistant (or place it in `.streamlit/secrets.toml`).
 
 ---
 
@@ -58,10 +77,18 @@ streamlit run app.py
 
 ```
 Vehicle Expense/
+├── .github/workflows/
+│   └── keep_alive.yml           # Scheduled Playwright ping for Community Cloud
 ├── .streamlit/
 │   ├── config.toml              # Tailwind-inspired Slate & Azure theme
-│   ├── secrets.toml.example     # Service account template
+│   ├── secrets.toml.example     # Snowflake credentials template
 │   └── secrets.toml             # Live credentials (git-ignored)
+├── scripts/
+│   ├── generate_snowflake_keys.py      # RSA-2048 PKCS#8 key-pair generator
+│   ├── keep_alive.py                   # Playwright Community Cloud wake/ping script
+│   └── migrate_sheets_to_snowflake.py  # Idempotent Google Sheets -> Snowflake migration
+├── sql/
+│   └── snowflake_ddl.sql        # Warehouse, DB, schema, role, service user & tables
 ├── app.py                       # App entry point, router, and Setup Assistant
 ├── pages/
 │   ├── login.py                 # Modern SaaS authentication & registration
@@ -72,9 +99,9 @@ Vehicle Expense/
 │   ├── __init__.py
 │   ├── ui.py                    # Plus Jakarta Sans design system, badges & cards
 │   ├── auth.py                  # User session & registration logic
-│   ├── constants.py             # Column headers, dropdown categories, currency (₹)
+│   ├── constants.py             # Table/column schemas, dropdown categories, currency (₹)
 │   ├── helpers.py               # ID generator, date formatting, currency formatters
-│   └── sheets.py                # gspread wrapper, cache control & soft-delete logic
+│   └── db.py                    # Snowflake connector wrapper, cache control & soft-delete
 ├── requirements.txt
 ├── .gitignore
 └── README.md
