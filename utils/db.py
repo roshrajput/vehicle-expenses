@@ -24,14 +24,16 @@ from utils.constants import (
 _TABLE_DDLS = {
     TAB_USERS: """
         CREATE TABLE IF NOT EXISTS USERS (
-            USER_ID       VARCHAR(32)    NOT NULL,
-            USERNAME      VARCHAR(100)   NOT NULL,
-            PASSWORD      VARCHAR(255)   NOT NULL,
-            DISPLAY_NAME  VARCHAR(150),
-            EMAIL         VARCHAR(255),
-            CREATED_AT    TIMESTAMP_NTZ  DEFAULT CURRENT_TIMESTAMP() NOT NULL,
-            IS_DELETED    BOOLEAN        DEFAULT FALSE NOT NULL,
-            UPDATED_AT    TIMESTAMP_NTZ,
+            USER_ID            VARCHAR(32)    NOT NULL,
+            USERNAME           VARCHAR(100)   NOT NULL,
+            PASSWORD           VARCHAR(255)   NOT NULL,
+            DISPLAY_NAME       VARCHAR(150),
+            EMAIL              VARCHAR(255),
+            SECURITY_QUESTION  VARCHAR(255),
+            SECURITY_ANSWER    VARCHAR(255),
+            CREATED_AT         TIMESTAMP_NTZ  DEFAULT CURRENT_TIMESTAMP() NOT NULL,
+            IS_DELETED         BOOLEAN        DEFAULT FALSE NOT NULL,
+            UPDATED_AT         TIMESTAMP_NTZ,
             CONSTRAINT PK_USERS PRIMARY KEY (USER_ID)
         )
     """,

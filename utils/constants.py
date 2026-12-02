@@ -38,6 +38,7 @@ TAB_MISC = "Misc_Expenses"
 # ---------------------------------------------------------------------------
 USERS_COLUMNS = [
     "user_id", "username", "password", "display_name", "email",
+    "security_question", "security_answer",
     "created_at", "is_deleted", "updated_at",
 ]
 
@@ -132,6 +133,13 @@ SERVICE_TYPES = [
 MISC_CATEGORIES = [
     "Toll", "Parking", "Car Wash", "Accessories",
     "Fine / Challan", "FASTag Recharge", "Other",
+]
+SECURITY_QUESTIONS = [
+    "What is your first vehicle's registration number?",
+    "In what city were you born?",
+    "What was the name of your first school?",
+    "What is your mother's maiden name?",
+    "What was your childhood nickname?",
 ]
 
 # ---------------------------------------------------------------------------
