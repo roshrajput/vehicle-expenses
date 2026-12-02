@@ -7,6 +7,9 @@ keys/
 *.json
 !package.json
 
+# Manual Snowflake migration DDLs
+sql/manual_*.sql
+
 # Python
 __pycache__/
 *.py[cod]

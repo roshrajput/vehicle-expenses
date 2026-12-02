@@ -21,6 +21,8 @@ from utils.constants import (
     TAB_SERVICE,
     TAB_MISC,
     FUEL_TYPES,
+    FUEL_SUB_TYPES,
+    PUMP_COMPANIES,
     SERVICE_TYPES,
     MISC_CATEGORIES,
     CURRENCY,
@@ -305,6 +307,9 @@ with fuel_tab:
     k_trip = f"{form_id}_trip"
     k_base_odo = f"{form_id}_base_odo"
     k_ftype = f"{form_id}_ftype"
+    k_fsubtype = f"{form_id}_fsubtype"
+    k_pump_co = f"{form_id}_pump_co"
+    k_pump_loc = f"{form_id}_pump_loc"
     k_qty = f"{form_id}_qty"
     k_rate = f"{form_id}_rate"
     k_total = f"{form_id}_total"
@@ -347,6 +352,9 @@ with fuel_tab:
             st.session_state[k_comments] = _safe_str(editing_fuel.get("comments"))
             ft = _safe_str(editing_fuel.get("fuel_type"), v_fuel)
             st.session_state[k_ftype] = ft if ft in FUEL_TYPES else FUEL_TYPES[0]
+            st.session_state[k_fsubtype] = _safe_str(editing_fuel.get("fuel_sub_type"))
+            st.session_state[k_pump_co] = _safe_str(editing_fuel.get("pump_company"))
+            st.session_state[k_pump_loc] = _safe_str(editing_fuel.get("pump_location"))
             st.session_state[k_last_edited] = "qty"
         else:
             st.session_state[k_date] = today_date()
@@ -360,6 +368,9 @@ with fuel_tab:
             st.session_state[k_first_fill] = is_brand_new_vehicle
             st.session_state[k_comments] = ""
             st.session_state[k_ftype] = v_fuel if v_fuel in FUEL_TYPES else FUEL_TYPES[0]
+            st.session_state[k_fsubtype] = ""
+            st.session_state[k_pump_co] = ""
+            st.session_state[k_pump_loc] = ""
             st.session_state[k_last_edited] = "qty"
 
     # Mutual live-calculation callbacks for Trip & ODO
@@ -463,6 +474,16 @@ with fuel_tab:
 
         with col2:
             fuel_type = st.selectbox("Fuel Type", FUEL_TYPES, key=k_ftype)
+            sub_options = list(FUEL_SUB_TYPES.get(fuel_type, ["", "Other"]))
+            if st.session_state.get(k_fsubtype, "") not in sub_options:
+                st.session_state[k_fsubtype] = ""
+            fuel_sub_type = st.selectbox(
+                "Fuel Sub-Type / Grade (optional)",
+                options=sub_options,
+                key=k_fsubtype,
+                format_func=lambda x: "— Not Specified —" if x == "" else x,
+                help="e.g. XP95, XP100, Speed, Power, V-Power",
+            )
             fuel_qty = st.number_input(
                 "Fuel Quantity Filled (Litres) *",
                 min_value=0.0,
@@ -501,6 +522,24 @@ with fuel_tab:
                 on_change=on_fuel_total_change,
             )
 
+        pump_col1, pump_col2 = st.columns(2)
+        with pump_col1:
+            pump_opts = list(PUMP_COMPANIES)
+            if st.session_state.get(k_pump_co, "") not in pump_opts:
+                pump_opts.append(st.session_state[k_pump_co])
+            pump_company = st.selectbox(
+                "Petrol Pump Company (optional)",
+                options=pump_opts,
+                key=k_pump_co,
+                format_func=lambda x: "— Not Specified —" if x == "" else x,
+            )
+        with pump_col2:
+            pump_location = st.text_input(
+                "Pump Location / Station Name (optional)",
+                key=k_pump_loc,
+                placeholder="e.g. Hinjewadi Phase 2, NH-48 Highway Bunk",
+            )
+
         fuel_first_fill = st.checkbox(
             "🚩 First Fuel-Up / Baseline Fill (check if vehicle is brand new; allows 0 km Odometer)",
             key=k_first_fill,
@@ -535,6 +574,9 @@ with fuel_tab:
         fuel_full_tank_val = bool(st.session_state.get(k_full_tank))
         fuel_first_fill_val = bool(st.session_state.get(k_first_fill))
         fuel_type_val = st.session_state.get(k_ftype, FUEL_TYPES[0])
+        fuel_sub_type_val = str(st.session_state.get(k_fsubtype) or "").strip()
+        pump_company_val = str(st.session_state.get(k_pump_co) or "").strip()
+        pump_location_val = str(st.session_state.get(k_pump_loc) or "").strip()
         fuel_date_val = st.session_state.get(k_date, today_date())
         fuel_comments_val = str(st.session_state.get(k_comments) or "").strip()
 
@@ -574,6 +616,9 @@ with fuel_tab:
                         "is_full_tank": "TRUE" if fuel_full_tank_val else "FALSE",
                         "is_first_fill": "TRUE" if fuel_first_fill_val else "FALSE",
                         "fuel_type": fuel_type_val,
+                        "fuel_sub_type": fuel_sub_type_val,
+                        "pump_company": pump_company_val,
+                        "pump_location": pump_location_val,
                         "comments": fuel_comments_val,
                         "updated_at": now_ist(),
                     }
@@ -596,6 +641,9 @@ with fuel_tab:
                         "is_full_tank": "TRUE" if fuel_full_tank_val else "FALSE",
                         "is_first_fill": "TRUE" if fuel_first_fill_val else "FALSE",
                         "fuel_type": fuel_type_val,
+                        "fuel_sub_type": fuel_sub_type_val,
+                        "pump_company": pump_company_val,
+                        "pump_location": pump_location_val,
                         "comments": fuel_comments_val,
                         "created_at": now_ist(),
                         "is_deleted": "FALSE",
@@ -724,6 +772,9 @@ with fuel_tab:
                 rate_val = _safe_float(row.get("fuel_rate_per_liter"))
                 total_val = _safe_float(row.get("total_fuel_cost"))
                 is_full = str(row.get("is_full_tank", "")).upper() == "TRUE"
+                sub_type = _safe_str(row.get("fuel_sub_type"))
+                pump_co = _safe_str(row.get("pump_company"))
+                pump_loc = _safe_str(row.get("pump_location"))
                 comment = _safe_str(row.get("comments"))
                 eid = str(row.get("expense_id", idx))
 
@@ -732,6 +783,12 @@ with fuel_tab:
                 interval_dist = m_info.get("dist", 0.0)
 
                 tank_pill = '<span class="badge badge-green">⛽ Full Tank</span>' if is_full else '<span class="badge badge-slate">Partial</span>'
+                grade_pill = f'<span class="badge badge-blue">🏷️ {escape_html(sub_type)}</span>' if sub_type else ""
+                pump_parts = [p for p in (pump_co, pump_loc) if p]
+                pump_line = (
+                    f'<div style="font-size: 0.82rem; color: #475569; margin-top: 3px;">📍 {escape_html(" · ".join(pump_parts))}</div>'
+                    if pump_parts else ""
+                )
                 odo_label = f"{fmt_number(odo_val, 1)} km (Baseline)" if (odo_val == 0 and "Baseline" in mileage_badge) else f"{fmt_number(odo_val, 1)} km"
                 dist_sub = f" &nbsp;·&nbsp; Distance: <b>{fmt_number(interval_dist, 1)} km</b>" if interval_dist > 0 else (f" &nbsp;·&nbsp; Trip: <b>{fmt_number(trip_val, 1)} km</b>" if trip_val > 0 else "")
 
@@ -743,11 +800,13 @@ with fuel_tab:
                                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                     <span style="font-weight: 700; color: #0F172A; font-size: 1.05rem;">{row.get('date', '')}</span>
                                     {tank_pill}
+                                    {grade_pill}
                                     {mileage_badge}
                                 </div>
                                 <div style="font-size: 0.88rem; color: #475569; margin-top: 5px;">
                                     <b>{qty_val:.2f} L</b> filled @ {fmt_currency(rate_val)}/L &nbsp;·&nbsp; ODO: <b>{odo_label}</b>{dist_sub}
                                 </div>
+                                {pump_line}
                                 {f'<div style="font-size: 0.82rem; color: #64748B; margin-top: 3px;">💬 {escape_html(comment)}</div>' if comment else ''}
                             </div>
                             <div style="text-align: right; white-space: nowrap;">

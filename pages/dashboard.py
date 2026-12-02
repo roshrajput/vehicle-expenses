@@ -579,4 +579,78 @@ with c_row2_2:
                 fig_price.update_yaxes(showgrid=True, gridcolor="#F1F5F9", tickprefix=f"{CURRENCY} ")
                 st.plotly_chart(fig_price, use_container_width=True, config=PLOTLY_CONFIG)
 
+st.write("")
+
+# ── Charts Row 3: Pump Company & Fuel Sub-Type Insights ──────────────────────
+c_row3_1, c_row3_2 = st.columns([5, 5])
+
+def _clean_dim(series: pd.Series, fallback: str = "Unspecified") -> pd.Series:
+    return series.fillna("").astype(str).str.strip().replace("", fallback)
+
+with c_row3_1:
+    with st.container(border=True):
+        st.markdown("### 🏪 Spend by Petrol Pump Company")
+        st.caption("Total fuel spend by brand (historic untagged entries shown as Unspecified).")
+
+        if fuel_filtered.empty or "pump_company" not in fuel_filtered.columns:
+            render_empty_state("🏪", "No Pump Data", "Select a pump company when logging fuel to compare brands.")
+        else:
+            pump_df = fuel_filtered.copy()
+            pump_df["pump_label"] = _clean_dim(pump_df["pump_company"])
+            by_pump = (
+                pump_df.groupby("pump_label")["total_fuel_cost"]
+                .sum()
+                .reset_index()
+                .sort_values("total_fuel_cost", ascending=True)
+            )
+            by_pump = by_pump[by_pump["total_fuel_cost"] > 0]
+            if by_pump.empty:
+                render_empty_state("🏪", "No Pump Data", "Log fuel entries to see brand-wise spend.")
+            else:
+                fig_pump = px.bar(
+                    by_pump,
+                    x="total_fuel_cost",
+                    y="pump_label",
+                    orientation="h",
+                    labels={"total_fuel_cost": f"Spent ({CURRENCY})", "pump_label": "Pump Company"},
+                    color_discrete_sequence=[COLOR_TOTAL],
+                    text_auto=".2s",
+                )
+                fig_pump.update_layout(**BASE_LAYOUT)
+                fig_pump.update_xaxes(showgrid=True, gridcolor="#F1F5F9", tickprefix=f"{CURRENCY} ")
+                st.plotly_chart(fig_pump, use_container_width=True, config=PLOTLY_CONFIG)
+
+with c_row3_2:
+    with st.container(border=True):
+        st.markdown("### 🏷️ Fuel Grade / Sub-Type Mix")
+        st.caption("Distribution across fuel grades such as XP95, XP100, Speed, and Regular.")
+
+        if fuel_filtered.empty or "fuel_sub_type" not in fuel_filtered.columns:
+            render_empty_state("🏷️", "No Grade Data", "Choose a fuel sub-type when logging fuel to see your grade mix.")
+        else:
+            grade_df = fuel_filtered.copy()
+            grade_df["grade_label"] = _clean_dim(grade_df["fuel_sub_type"])
+            by_grade = (
+                grade_df.groupby("grade_label")["total_fuel_cost"]
+                .sum()
+                .reset_index()
+            )
+            by_grade = by_grade[by_grade["total_fuel_cost"] > 0]
+            if by_grade.empty:
+                render_empty_state("🏷️", "No Grade Data", "Log fuel entries to see grade distribution.")
+            else:
+                fig_grade = px.pie(
+                    by_grade,
+                    values="total_fuel_cost",
+                    names="grade_label",
+                    hole=0.55,
+                )
+                fig_grade.update_traces(
+                    textposition="outside",
+                    textinfo="percent+label",
+                    hovertemplate="<b>%{label}</b><br>Spent: " + CURRENCY + "%{value:,.2f}<br>Share: %{percent}",
+                )
+                fig_grade.update_layout(**BASE_LAYOUT)
+                st.plotly_chart(fig_grade, use_container_width=True, config=PLOTLY_CONFIG)
+
 

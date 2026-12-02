@@ -51,8 +51,9 @@ VEHICLES_COLUMNS = [
 FUEL_COLUMNS = [
     "expense_id", "vehicle_id", "user_id", "date", "odo_reading_km",
     "trip_km", "fuel_quantity_liters", "fuel_rate_per_liter",
-    "total_fuel_cost", "is_full_tank", "is_first_fill", "fuel_type", "comments",
-    "created_at", "is_deleted", "updated_at",
+    "total_fuel_cost", "is_full_tank", "is_first_fill",
+    "fuel_type", "fuel_sub_type", "pump_company", "pump_location",
+    "comments", "created_at", "is_deleted", "updated_at",
 ]
 
 SERVICE_COLUMNS = [
@@ -100,6 +101,30 @@ FLOAT_COLUMNS = {
 # ---------------------------------------------------------------------------
 VEHICLE_TYPES = ["Car", "Bike", "Truck", "Bus", "Auto", "Other"]
 FUEL_TYPES = ["Petrol", "Diesel", "CNG", "Electric", "Hybrid"]
+FUEL_SUB_TYPES = {
+    "Petrol": [
+        "", "Regular Petrol", "XP95", "XP100",
+        "Speed", "Speed 97", "Power", "Power 95", "Power 99", "V-Power", "Other",
+    ],
+    "Diesel": [
+        "", "Regular Diesel", "XtraMile", "Hi-Speed Diesel",
+        "Turbojet", "V-Power Diesel", "Other",
+    ],
+    "CNG": ["", "Regular CNG", "Bio-CNG", "Other"],
+    "Electric": ["", "AC Slow Charging", "DC Fast Charging", "Home Charging", "Other"],
+    "Hybrid": ["", "Regular Petrol", "XP95", "Speed", "Power", "V-Power", "Other"],
+}
+PUMP_COMPANIES = [
+    "",
+    "IndianOil (IOCL)",
+    "Bharat Petroleum (BPCL)",
+    "Hindustan Petroleum (HPCL)",
+    "Shell",
+    "Jio-bp",
+    "Nayara Energy",
+    "Reliance",
+    "Other",
+]
 SERVICE_TYPES = [
     "Regular Service", "Repair", "Tyre Change", "Battery",
     "Insurance", "Body Work", "Electrical", "Other",
