@@ -762,7 +762,8 @@ with fuel_tab:
 
         # 3. Individual Fuel Cards in Clean Scroll Container
         df_fuel["_sort_date"] = pd.to_datetime(df_fuel["date"], errors="coerce")
-        df_fuel = df_fuel.sort_values("_sort_date", ascending=False).reset_index(drop=True)
+        df_fuel["_sort_odo"] = pd.to_numeric(df_fuel["odo_reading_km"], errors="coerce").fillna(0.0)
+        df_fuel = df_fuel.sort_values(["_sort_date", "_sort_odo"], ascending=[False, False]).reset_index(drop=True)
 
         with st.container(height=520):
             for idx, row in df_fuel.iterrows():
@@ -783,39 +784,39 @@ with fuel_tab:
                 interval_dist = m_info.get("dist", 0.0)
 
                 tank_pill = '<span class="badge badge-green">⛽ Full Tank</span>' if is_full else '<span class="badge badge-slate">Partial</span>'
-                grade_pill = f'<span class="badge badge-blue">🏷️ {escape_html(sub_type)}</span>' if sub_type else ""
+                grade_pill = f' <span class="badge badge-blue">🏷️ {escape_html(sub_type)}</span>' if sub_type else ""
                 pump_parts = [p for p in (pump_co, pump_loc) if p]
                 pump_line = (
                     f'<div style="font-size: 0.82rem; color: #475569; margin-top: 3px;">📍 {escape_html(" · ".join(pump_parts))}</div>'
                     if pump_parts else ""
                 )
+                comment_line = (
+                    f'<div style="font-size: 0.82rem; color: #64748B; margin-top: 3px;">💬 {escape_html(comment)}</div>'
+                    if comment else ""
+                )
                 odo_label = f"{fmt_number(odo_val, 1)} km (Baseline)" if (odo_val == 0 and "Baseline" in mileage_badge) else f"{fmt_number(odo_val, 1)} km"
                 dist_sub = f" &nbsp;·&nbsp; Distance: <b>{fmt_number(interval_dist, 1)} km</b>" if interval_dist > 0 else (f" &nbsp;·&nbsp; Trip: <b>{fmt_number(trip_val, 1)} km</b>" if trip_val > 0 else "")
 
+                card_html = (
+                    '<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">'
+                    '<div>'
+                    '<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">'
+                    f'<span style="font-weight: 700; color: #0F172A; font-size: 1.05rem;">{escape_html(row.get("date", ""))}</span>'
+                    f'{tank_pill}{grade_pill}{mileage_badge}'
+                    '</div>'
+                    '<div style="font-size: 0.88rem; color: #475569; margin-top: 5px;">'
+                    f'<b>{qty_val:.2f} L</b> filled @ {fmt_currency(rate_val)}/L &nbsp;·&nbsp; ODO: <b>{odo_label}</b>{dist_sub}'
+                    '</div>'
+                    f'{pump_line}{comment_line}'
+                    '</div>'
+                    '<div style="text-align: right; white-space: nowrap;">'
+                    f'<div style="font-size: 1.25rem; font-weight: 800; color: #2563EB;">{fmt_currency(total_val)}</div>'
+                    '</div>'
+                    '</div>'
+                )
+
                 with st.container(border=True):
-                    st.markdown(
-                        f"""
-                        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                    <span style="font-weight: 700; color: #0F172A; font-size: 1.05rem;">{row.get('date', '')}</span>
-                                    {tank_pill}
-                                    {grade_pill}
-                                    {mileage_badge}
-                                </div>
-                                <div style="font-size: 0.88rem; color: #475569; margin-top: 5px;">
-                                    <b>{qty_val:.2f} L</b> filled @ {fmt_currency(rate_val)}/L &nbsp;·&nbsp; ODO: <b>{odo_label}</b>{dist_sub}
-                                </div>
-                                {pump_line}
-                                {f'<div style="font-size: 0.82rem; color: #64748B; margin-top: 3px;">💬 {escape_html(comment)}</div>' if comment else ''}
-                            </div>
-                            <div style="text-align: right; white-space: nowrap;">
-                                <div style="font-size: 1.25rem; font-weight: 800; color: #2563EB;">{fmt_currency(total_val)}</div>
-                            </div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
+                    st.markdown(card_html, unsafe_allow_html=True)
                     st.write("")
                     f_c1, f_c2, _ = st.columns([1, 1, 2])
                     with f_c1:
@@ -824,7 +825,7 @@ with fuel_tab:
                             st.rerun()
                     with f_c2:
                         if st.button("🗑️ Delete", key=f"f_del_{eid}", use_container_width=True):
-                            confirm_delete_fuel_dialog(eid, str(r.get("date", "")), cur_qty, cur_cost)
+                            confirm_delete_fuel_dialog(eid, str(row.get("date", "")), qty_val, total_val)
     else:
         render_empty_state("⛽", "No Fuel Records Yet", "Log your first fuel fill-up using the form above.")
 
@@ -975,26 +976,26 @@ with service_tab:
             comment = _safe_str(row.get("comments"))
             eid = row.get("expense_id", str(idx))
 
+            parts_line = f'<div style="font-size: 0.82rem; color: #64748B; margin-top: 3px;">🔩 <b>Parts:</b> {escape_html(parts)}</div>' if parts else ""
+            svc_comment_line = f'<div style="font-size: 0.82rem; color: #64748B; margin-top: 2px;">💬 {escape_html(comment)}</div>' if comment else ""
+            svc_html = (
+                '<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">'
+                '<div>'
+                f'<span style="font-weight: 700; color: #0F172A; font-size: 1.05rem;">{escape_html(row.get("date", ""))}</span>'
+                f' &nbsp; <span class="badge badge-amber">🔧 {escape_html(row.get("service_type", ""))}</span>'
+                '<div style="font-size: 0.88rem; color: #475569; margin-top: 4px;">'
+                f'ODO at service: <b>{fmt_number(odo_val, 1)} km</b>'
+                '</div>'
+                f'{parts_line}{svc_comment_line}'
+                '</div>'
+                '<div style="text-align: right; white-space: nowrap;">'
+                f'<div style="font-size: 1.25rem; font-weight: 800; color: #D97706;">{fmt_currency(cost_val)}</div>'
+                '</div>'
+                '</div>'
+            )
+
             with st.container(border=True):
-                st.markdown(
-                    f"""
-                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-                        <div>
-                            <span style="font-weight: 700; color: #0F172A; font-size: 1.05rem;">{row.get('date', '')}</span>
-                            &nbsp; <span class="badge badge-amber">🔧 {escape_html(row.get('service_type', ''))}</span>
-                            <div style="font-size: 0.88rem; color: #475569; margin-top: 4px;">
-                                ODO at service: <b>{fmt_number(odo_val, 1)} km</b>
-                            </div>
-                            {f'<div style="font-size: 0.82rem; color: #64748B; margin-top: 3px;">🔩 <b>Parts:</b> {escape_html(parts)}</div>' if parts else ''}
-                            {f'<div style="font-size: 0.82rem; color: #64748B; margin-top: 2px;">💬 {escape_html(comment)}</div>' if comment else ''}
-                        </div>
-                        <div style="text-align: right; white-space: nowrap;">
-                            <div style="font-size: 1.25rem; font-weight: 800; color: #D97706;">{fmt_currency(cost_val)}</div>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+                st.markdown(svc_html, unsafe_allow_html=True)
                 st.write("")
                 s_c1, s_c2, _ = st.columns([1, 1, 2])
                 with s_c1:
@@ -1128,22 +1129,22 @@ with misc_tab:
             comment = _safe_str(row.get("comments"))
             eid = row.get("expense_id", str(idx))
 
+            misc_comment_line = f'<div style="font-size: 0.88rem; color: #475569; margin-top: 4px;">💬 {escape_html(comment)}</div>' if comment else ""
+            misc_html = (
+                '<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">'
+                '<div>'
+                f'<span style="font-weight: 700; color: #0F172A; font-size: 1.05rem;">{escape_html(row.get("date", ""))}</span>'
+                f' &nbsp; <span class="badge badge-green">📦 {escape_html(row.get("category", ""))}</span>'
+                f'{misc_comment_line}'
+                '</div>'
+                '<div style="text-align: right; white-space: nowrap;">'
+                f'<div style="font-size: 1.25rem; font-weight: 800; color: #059669;">{fmt_currency(amt_val)}</div>'
+                '</div>'
+                '</div>'
+            )
+
             with st.container(border=True):
-                st.markdown(
-                    f"""
-                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-                        <div>
-                            <span style="font-weight: 700; color: #0F172A; font-size: 1.05rem;">{row.get('date', '')}</span>
-                            &nbsp; <span class="badge badge-green">📦 {escape_html(row.get('category', ''))}</span>
-                            {f'<div style="font-size: 0.88rem; color: #475569; margin-top: 4px;">💬 {escape_html(comment)}</div>' if comment else ''}
-                        </div>
-                        <div style="text-align: right; white-space: nowrap;">
-                            <div style="font-size: 1.25rem; font-weight: 800; color: #059669;">{fmt_currency(amt_val)}</div>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+                st.markdown(misc_html, unsafe_allow_html=True)
                 st.write("")
                 m_c1, m_c2, _ = st.columns([1, 1, 2])
                 with m_c1:
