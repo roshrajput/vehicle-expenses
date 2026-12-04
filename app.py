@@ -7,6 +7,7 @@ Includes Snowflake connection check and first-time setup assistant.
 import json
 import os
 import streamlit as st
+from streamlit.components.v1 import html
 from utils.db import check_connection, initialize_tables
 from utils.constants import APP_NAME, APP_VERSION
 from utils.auth import check_session_timeout
@@ -22,6 +23,11 @@ st.set_page_config(
 
 # ── Apply SaaS Theme ────────────────────────────────────────────────────────
 apply_custom_css()
+
+# ── Inject Vercel Web Analytics ─────────────────────────────────────────────
+with open("vercel_analytics.html") as f:
+    analytics_html = f.read()
+    html(analytics_html)
 
 # ── Check Snowflake connection (Cloud Services probe — 0 warehouse credits) ──
 is_connected, message = check_connection()
